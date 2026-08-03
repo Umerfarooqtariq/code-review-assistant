@@ -1,0 +1,109 @@
+@page
+@using CodeReviewAssistant.Review
+@model IndexModel
+@{
+    ViewData["Title"] = "Review";
+}
+
+<div class="columns">
+
+    <section class="panel editor">
+        <div class="panel-head">
+            <h2>Your code</h2>
+            <div class="samples">
+                <span class="samples-label">Try a sample</span>
+                @foreach (Sample sample in Samples.All)
+                {
+                    <a class="chip @(Model.ActiveSample == sample.Key ? "chip-on" : "")"
+                       asp-page="/Index" asp-route-sample="@sample.Key"
+                       title="@sample.Blurb">@sample.Name <em>@sample.Language</em></a>
+                }
+            </div>
+        </div>
+
+        <form method="post">
+            <textarea name="Code" spellcheck="false" placeholder="Paste a function or a short file here.">@Model.Code</textarea>
+            <div class="actions">
+                <button type="submit">Review this code</button>
+                <a class="reset" asp-page="/Index">Clear</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel results">
+        @if (Model.Result == null)
+        {
+            <div class="empty">
+                <h2>Nothing reviewed yet</h2>
+                <p>
+                    Paste a snippet, or load one of the samples. The reviewer runs twelve rules over it
+                    and reports the three worst problems along with one thing the code does well.
+                </p>
+            </div>
+        }
+        else
+        {
+            ReviewResult result = Model.Result;
+
+            <div class="verdict score-@(result.Score >= 85 ? "good" : result.Score >= 65 ? "fair" : "poor")">
+                <div class="score">
+                    <span class="score-number">@result.Score</span>
+                    <span class="score-total">/ 100</span>
+                </div>
+                <div class="verdict-text">
+                    <h2>@result.Verdict</h2>
+                    <p>@result.LineCount lines read &middot; @result.AllFindings.Count issue@(result.AllFindings.Count == 1 ? "" : "s") found</p>
+                </div>
+            </div>
+
+            <h3 class="section-title">What to fix first</h3>
+
+            @if (result.TopThree.Count > 0)
+            {
+                <ol class="findings">
+                    @foreach (Finding finding in result.TopThree)
+                    {
+                        <li class="finding sev-@finding.SeverityName.ToLower()">
+                            <div class="finding-head">
+                                <h4>@finding.Title</h4>
+                                <span class="badge">@finding.SeverityName</span>
+                            </div>
+                            <p class="problem">@finding.Problem</p>
+                            <p class="suggestion">@finding.Suggestion</p>
+                            <p class="meta">line @finding.Line &middot; rule <code>@finding.RuleId</code></p>
+                        </li>
+                    }
+                </ol>
+            }
+            else
+            {
+                <p class="clean">
+                    None of the twelve rules found anything worth raising. Nothing has been invented
+                    to fill the space.
+                </p>
+            }
+
+            <div class="positive">
+                <h3>What this code does well</h3>
+                <p>@result.PositiveNote</p>
+            </div>
+
+            @if (result.AllFindings.Count > result.TopThree.Count)
+            {
+                <details class="rest">
+                    <summary>The other @(result.AllFindings.Count - result.TopThree.Count) issues</summary>
+                    <ul>
+                        @foreach (Finding finding in result.AllFindings.Skip(result.TopThree.Count))
+                        {
+                            <li>
+                                <span class="dot sev-@finding.SeverityName.ToLower()"></span>
+                                @finding.Title <span class="meta">line @finding.Line</span>
+                            </li>
+                        }
+                    </ul>
+                </details>
+            }
+        }
+    </section>
+
+</div>

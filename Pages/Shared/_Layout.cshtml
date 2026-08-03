@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] &middot; Code Review Assistant</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" asp-page="/Index">
+                <span class="brand-mark">CR</span>
+                <span class="brand-text">Code Review Assistant</span>
+            </a>
+            <p class="tagline">Twelve rules. Three fixes. One thing you got right.</p>
+        </div>
+    </header>
+
+    <main class="wrap">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <p>A rule-based reviewer written in C# on ASP.NET Core. Every verdict comes from a rule you can read.</p>
+        </div>
+    </footer>
+</body>
+</html>

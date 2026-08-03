@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Code Review Assistant — submission</title>
+<style>
+    @page {
+        size: A4;
+        margin: 16mm 15mm;
+    }
+
+    :root {
+        --ink: #1a1c1e;
+        --muted: #61666d;
+        --line: #dededa;
+        --accent: #1f4d5c;
+        --good: #1d6a49;
+        --high: #a32b22;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.5;
+    }
+
+    h1 {
+        font-size: 21pt;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+    }
+
+    .kicker {
+        color: var(--accent);
+        font-size: 9pt;
+        font-weight: 600;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        margin: 0 0 6px;
+    }
+
+    .standfirst {
+        color: var(--muted);
+        font-size: 11pt;
+        margin: 0 0 18px;
+        max-width: 62ch;
+    }
+
+    hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 18px 0;
+    }
+
+    h2 {
+        font-size: 10pt;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 22px 0 8px;
+    }
+
+    p { margin: 0 0 10px; max-width: 68ch; }
+
+    .summary {
+        background: #f4f6f6;
+        border-left: 3px solid var(--accent);
+        padding: 14px 16px;
+        margin: 0 0 4px;
+    }
+
+    .summary p { margin: 0; max-width: none; }
+
+    .wordcount {
+        font-size: 8.5pt;
+        color: var(--muted);
+        margin: 4px 0 0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5pt;
+        margin-bottom: 6px;
+    }
+
+    th {
+        text-align: left;
+        font-size: 8.5pt;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        padding: 6px 8px 6px 0;
+        font-weight: 600;
+    }
+
+    td {
+        padding: 5px 8px 5px 0;
+        border-bottom: 1px solid #efefec;
+        vertical-align: top;
+    }
+
+    td.rule {
+        font-family: Consolas, monospace;
+        font-size: 9pt;
+        white-space: nowrap;
+    }
+
+    td.sev { white-space: nowrap; font-size: 9pt; }
+    .s-high { color: var(--high); font-weight: 600; }
+    .s-med { color: #8f6210; }
+    .s-low { color: var(--muted); }
+
+    figure {
+        margin: 0 0 16px;
+        page-break-inside: avoid;
+    }
+
+    figure img {
+        width: 100%;
+        border: 1px solid var(--line);
+        display: block;
+    }
+
+    figcaption {
+        font-size: 9pt;
+        color: var(--muted);
+        margin-top: 6px;
+    }
+
+    .page-break { page-break-before: always; }
+
+    ul { margin: 0 0 10px; padding-left: 18px; max-width: 68ch; }
+    li { margin-bottom: 4px; }
+
+    .links td:first-child {
+        white-space: nowrap;
+        color: var(--muted);
+        padding-right: 16px;
+    }
+
+    footer {
+        margin-top: 22px;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        font-size: 9pt;
+        color: var(--muted);
+    }
+</style>
+</head>
+<body>
+
+<p class="kicker">Challenge 3 &middot; Code Review Assistant</p>
+<h1>Three things to fix. One thing you got right.</h1>
+<p class="standfirst">
+    A first-pass code reviewer built in C# on ASP.NET Core. It reads a snippet, runs twelve
+    readability and maintainability rules over it, and reports the three worst problems plus
+    one thing the code genuinely does well.
+</p>
+
+<h2>Summary</h2>
+<div class="summary">
+    <p>
+        Code Review Assistant is a first-pass reviewer that reads a snippet and returns three
+        things to fix plus one thing the code does well. Rather than calling a language model,
+        it applies twelve rules written in C# — long methods, deep nesting, swallowed exceptions,
+        magic numbers, weak names, debug leftovers and others. Each finding names the rule and
+        line that produced it, so a developer can argue with the rule instead of a black box.
+        Findings are scored and capped at one per rule, so the three suggestions are genuinely
+        different problems. Clean code is told so, not flattered.
+    </p>
+</div>
+<p class="wordcount">98 words.</p>
+
+<h2>The approach</h2>
+<p>
+    The brief asks for a reviewer a developer would trust before a human ever sees the code.
+    Trust needs an answer to <em>why</em>, so every finding here carries the rule that produced it
+    and the line it fired on. A developer can then disagree with the rule rather than argue with a
+    black box, and the same snippet always produces the same review — which matters if this ever
+    runs in a build.
+</p>
+<p>
+    Findings are scored from 100: a high-severity problem costs 12 points, medium 7, low 3. The
+    three that get shown are the worst ones, capped at one per rule, so the developer receives
+    three genuinely different problems rather than three versions of the same complaint. Each
+    noisy rule stops reporting after three hits so a single repeated smell cannot bury everything else.
+</p>
+
+<h2>The twelve rules</h2>
+<table>
+    <thead>
+        <tr><th style="width:29%">Rule</th><th>What it looks for</th><th style="width:14%">Severity</th></tr>
+    </thead>
+    <tbody>
+        <tr><td class="rule">long-method</td><td>A function body over 30 lines</td><td class="sev s-high">High</td></tr>
+        <tr><td class="rule">deep-nesting</td><td>Code more than 3 levels deep inside its own method</td><td class="sev s-high">High</td></tr>
+        <tr><td class="rule">swallowed-error</td><td>An empty catch block, so failures pass silently</td><td class="sev s-high">High</td></tr>
+        <tr><td class="rule">long-parameter-list</td><td>More than 4 parameters</td><td class="sev s-med">Medium</td></tr>
+        <tr><td class="rule">magic-number</td><td>A bare number with nothing to say what it means</td><td class="sev s-med">Medium</td></tr>
+        <tr><td class="rule">weak-name</td><td>Names like temp, data, flag, or a stray single letter</td><td class="sev s-med">Medium</td></tr>
+        <tr><td class="rule">debug-leftover</td><td>Console.WriteLine, console.log, print( left in the logic</td><td class="sev s-med">Medium</td></tr>
+        <tr><td class="rule">repeated-line</td><td>The same statement written three or more times</td><td class="sev s-med">Medium</td></tr>
+        <tr><td class="rule">long-line</td><td>A line over 120 characters</td><td class="sev s-low">Low</td></tr>
+        <tr><td class="rule">commented-out-code</td><td>Code commented out instead of deleted</td><td class="sev s-low">Low</td></tr>
+        <tr><td class="rule">unfinished-work</td><td>TODO, FIXME, HACK, XXX markers</td><td class="sev s-low">Low</td></tr>
+        <tr><td class="rule">mixed-naming</td><td>snake_case and camelCase in the same file</td><td class="sev s-low">Low</td></tr>
+    </tbody>
+</table>
+
+<h2>The positive note</h2>
+<p>
+    The reviewer looks for something the code actually does well and reports the first thing it
+    finds: guard clauses at the top of a function, named constants instead of bare numbers,
+    functions kept under twenty lines, comments that explain why, consistent naming, or method
+    names that say what they do. If nothing is wrong, it says so — the slot is never filled with
+    flattery.
+</p>
+
+<div class="page-break"></div>
+
+<h2>The prototype</h2>
+
+<figure>
+    <img src="screenshots/1-order-processing.png" alt="The reviewer reporting three high-severity problems in a long C# method" />
+    <figcaption>
+        A C# order-processing method. Scores 20/100 — the reviewer picks the long method, the
+        four-level nesting and the empty catch block, and still finds something true to say about
+        the method names.
+    </figcaption>
+</figure>
+
+<figure>
+    <img src="screenshots/2-cart-totals.png" alt="The reviewer reporting parameter, naming and magic-number problems in a JavaScript function" />
+    <figcaption>
+        A JavaScript cart calculation. Scores 58/100 — seven parameters, a variable called
+        <em>data</em>, and an unexplained 0.1 discount rate.
+    </figcaption>
+</figure>
+
+<figure>
+    <img src="screenshots/3-invite-expiry.png" alt="A clean Python function scoring 100 out of 100" />
+    <figcaption>
+        A small Python function. Scores 100/100 — no rule fires, so the reviewer says exactly that
+        rather than inventing a complaint.
+    </figcaption>
+</figure>
+
+<h2>Built with</h2>
+<ul>
+    <li>C# and ASP.NET Core Razor Pages, .NET 9 — the rule engine is <span style="font-family:Consolas,monospace">Review/CodeReviewer.cs</span></li>
+    <li>No API key, no external service, no internet — it runs entirely offline</li>
+    <li>Method detection handles C#, Java, JavaScript and Python; the line-level rules work on anything C-like</li>
+</ul>
+
+<h2>Links and data</h2>
+<table class="links">
+    <tr><td>Source code</td><td>[ add your public GitHub repository URL here ]</td></tr>
+    <tr><td>Run it</td><td><span style="font-family:Consolas,monospace">dotnet run</span>, then open http://localhost:5045</td></tr>
+    <tr><td>Dataset</td><td>None. The three sample snippets were written for this demo and are not from any real codebase.</td></tr>
+</table>
+
+<footer>
+    Code Review Assistant &middot; a rule-based first-pass reviewer &middot; every verdict traces to a rule you can read.
+</footer>
+
+</body>
+</html>
